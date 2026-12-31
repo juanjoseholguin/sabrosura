@@ -31,8 +31,16 @@ export async function tiempos(buf,avance=()=>{}){
   // si los golpes seguidos caen casi todos sobre la rejilla, el tempo es parejo y la rejilla es más exacta
   let cae=0,sk=0,si=0,kk=0,ki=0;for(const i of viva){let d=(i-G[2])/G[1];const k=Math.round(d);d-=k;if(Math.abs(d)<.2){cae++;sk+=k;si+=i;kk+=k*k;ki+=k*i}}
   if(cae>50){const P=(cae*ki-sk*si)/(cae*kk-sk*sk);G=[G[0],P,(((si-P*sk)/cae)%P+P)%P]}cae/=viva.length||1 // recta por los golpes que coinciden: afina la rejilla
-  const fija=cae>.8,q=[];if(fija)for(let i=G[2];i<F-1;i+=G[1])q.push(i)
+  const fija=cae>.8;let q=[];if(fija)for(let i=G[2];i<F-1;i+=G[1])q.push(i)
   else for(const i of viva){const a=lim2[i-1]||0,b=lim2[i],c=lim2[i+1]||0,d=a-2*b+c;q.push(i+(d<0?Math.max(-.5,Math.min(.5,.5*(a-c)/d)):0))}
+  // cortes: con orquesta en vivo, después de una parada el 1 puede quedar en otro golpe. El bajo dice, compás por compás, dónde va la vuelta.
+  const golB=f=>{f=Math.round(f);let m=0;for(let d=-2;d<=4;d++)m=Math.max(m,baj[f+d]||0);return m},cortes=[]
+  if(!fija){const K=[.6,-.8,-.6,1,-.6,-.6,1,-.4],V=q.map(golB),me=V.filter(a=>a>0).sort((a,b)=>a-b),mm=2*me[me.length>>1]||1,nb=Math.floor(V.length/8)-1,E=[],PEN=9;for(let b=0;b<nb;b++)E.push(K.map((_,s)=>K.reduce((a,p,k)=>a+p*Math.min(2.5,V[b*8+s+k]/mm),0)))
+    let ac=E[0]||[];const de=[];for(let b=1;b<nb;b++){let m=0;for(let s=1;s<8;s++)if(ac[s]>ac[m])m=s;const n=[],d=[];for(let s=0;s<8;s++){const c=ac[m]-PEN;d.push(ac[s]>=c?s:m);n.push(Math.max(ac[s],c)+E[b][s])}de.push(d);ac=n}
+    if(nb>8){let s=ac.indexOf(Math.max(...ac));const cam=[s];for(let b=nb-2;b>=0;b--){s=de[b][s];cam.unshift(s)}
+      const z=[];for(let b=1;b<nb;b++)if(cam[b]!==cam[b-1]){let c=b*8,w=1e9;for(let k=Math.max(8,b*8-24);k<=Math.min(q.length-10,b*8+24);k++){let e=0;for(let j=-4;j<4;j++)e+=en(q[k+j]);e*=1+Math.abs(k-b*8)/60;if(e<w){w=e;c=k}}let d=((cam[b-1]-cam[b])%8+8)%8;if(d>4)d-=8;z.push([c,d])}
+      // en el corte se reparten los golpes para que la cuenta de 8 siga completa; ahí el juego no pide pasos
+      const o=[];let i=0;for(const[c,d]of z){const a=Math.max(i,c-8),b=Math.min(q.length-1,c+8),m=Math.max(1,b-a+d);while(i<a)o.push(q[i++]);for(let k=0;k<m;k++)o.push(q[a]+(q[b]-q[a])*k/m);i=b;cortes.push([q[a]/fps,q[b]/fps])}while(i<q.length)o.push(q[i++]);q=o}}
   let t=q.map(i=>i/fps+N/2/SR+.003)
   if(!fija){const S=8;t=t.map((_,i)=>{let n=0,sx=0,sy=0,xx=0,xy=0;for(let k=Math.max(0,i-S);k<=Math.min(t.length-1,i+S);k++){const X=k-i;n++;sx+=X;sy+=t[k];xx+=X*X;xy+=X*t[k]}const d=n*xx-sx*sx;return d?(sy*xx-sx*xy)/d:t[i]})}
   // ¿cuál de los 16 medios golpes es el 1? votan tres pistas: el bajo (tumbao: 2 y medio, y 4), el cambio de acorde y el cambio de sección
@@ -46,6 +54,6 @@ export async function tiempos(buf,avance=()=>{}){
   const pa=[tum,picos(8,3,16),picos(16,6,16),picos(32,12,16)].map(a=>z(Array.from(a))),w=[1,.7,.7,.7],tot=Array.from({length:16},(_,u)=>pa.reduce((s,a,i)=>s+a[u]*w[i],0));let u=0;for(let k=1;k<16;k++)if(tot[k]>tot[u])u=k
   // entre el 1 y el 5 deciden los cambios de sección, que casi siempre llegan con el 1
   const se=picos(32,12,16),s2=picos(16,6,16),cerca=(a,k)=>a[(k+15)%16]+a[k%16]+a[(k+1)%16],v1=2*cerca(se,u)+cerca(s2,u),v5=2*cerca(se,u+8)+cerca(s2,u+8);if(v5>1.15*v1)u=(u+8)%16
-  t=t.filter((_,i)=>i%2===u%2);const dif=t.slice(1).map((b,i)=>b-t[i]).sort((a,b)=>a-b),T=dif[dif.length>>1]||60/bpm0;avance(1);return{t,T,uno:(u>>1)%8}}
+  t=t.filter((_,i)=>i%2===u%2);const dif=t.slice(1).map((b,i)=>b-t[i]).sort((a,b)=>a-b),T=dif[dif.length>>1]||60/bpm0;avance(1);return{t,T,uno:(u>>1)%8,cortes}}
 // dieciséis toques seguidos: pulso y lugar del 1
 export function deToques(q){const n=q.length,mx=(n-1)/2,my=q.reduce((a,b)=>a+b,0)/n;let a=0,b=0;q.forEach((y,i)=>{a+=(i-mx)*(y-my);b+=(i-mx)**2});const T=a/b,t0=my-T*mx;return{T,t0,ruido:Math.sqrt(q.reduce((s,y,i)=>s+(y-t0-T*i)**2,0)/n)}}

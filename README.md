@@ -42,7 +42,7 @@ Spotify and Apple Music are not connected: Spotify's rules leave games out, and 
 
 The scripts in `tools/` are the ones used to make the assets. They expect a local Blender setup and are here for reference.
 
-Not tested yet on real phones, with beginners or with a caleño dancer. The beat finder was checked against 21 test files with known beats: the four included songs, sped up, slowed down, cut and filtered, plus one with an uneven tempo. It found the tempo and the beat in all 21. It put the 1 in the right place in 15. In the other six, all made from *Salsa on the block*, it chose the 5, which one tap corrects. It was tuned on these same songs, so other recordings may do worse.
+Not tested yet on real phones, with beginners or with a caleño dancer. The beat finder was checked against 21 test files with known beats: the four included songs, sped up, slowed down, cut and filtered, plus one with an uneven tempo. It found the tempo and the beat in all 21. It put the 1 in the right place in 15. In the other six, all made from *Salsa on the block*, it chose the 5, which one tap corrects. It was tuned on these same songs, so other recordings may do worse. One commercial recording with a live band was also tried locally: the count slipped at the band's stops, so the finder now looks for the 1 again after each stop and the game asks for no steps there.
 
 ## Credits
 
