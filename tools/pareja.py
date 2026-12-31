@@ -66,17 +66,25 @@ def huesos_torsion(b,rig):
                     if q==g or k>0: q.add([v.index],w*k,'REPLACE')
 def cuerpo(mujer):
     d=TS.get_default_macro_info_dict(); d.update(gender=0. if mujer else 1.,age=.5,muscle=.62 if mujer else .66,weight=.46 if mujer else .42,height=.52 if mujer else .56,proportions=.75,cupsize=.45,firmness=.7); d['race']=dict(asian=.12,caucasian=.40 if mujer else .55,african=.48 if mujer else .33)
-    b=HS.create_human(scale=.1,macro_detail_dict=d); TS.bake_targets(b); rig=HS.add_builtin_rig(b,'game_engine'); f=lambda k,n:os.path.join(D,k,n,n+'.mhclo'); s='young_african_female' if mujer else 'young_caucasian_male'; HS.set_character_skin(os.path.join(D,'skins',s,s+'.mhmat'),b,skin_type='ENHANCED_SSS')
+    b=HS.create_human(scale=.1,macro_detail_dict=d); TG=LS.get_mpfb_data('targets')
+    # rasgos propios: que no parezcan el maniquí de fábrica
+    R={'head/head-oval':.45,'*cheek/%s-cheek-bones-incr':.45,'nose/nose-scale-horiz-decr':.30,'nose/nose-width3-decr':.25,'nose/nose-point-up':.25,'mouth/mouth-upperlip-volume-incr':.45,'mouth/mouth-lowerlip-volume-incr':.45,'mouth/mouth-cupidsbow-incr':.4,'*eyes/%s-eye-scale-incr':.50,'*eyes/%s-eye-corner2-up':.35,'*eyes/%s-eye-height2-incr':.45,'chin/chin-width-decr':.30,'chin/chin-height-decr':.15,'forehead/forehead-scale-vert-decr':.25} if mujer else {'head/head-rectangular':.30,'head/head-fat-decr':.35,'*cheek/%s-cheek-bones-incr':.40,'chin/chin-width-incr':.25,'chin/chin-prominent-incr':.30,'chin/chin-cleft-incr':.25,'forehead/forehead-scale-vert-decr':.55,'nose/nose-scale-vert-decr':.15,'nose/nose-width3-decr':.20,'*eyes/%s-eye-scale-incr':.35,'*eyes/%s-eye-height2-incr':.35,'mouth/mouth-scale-horiz-incr':.15,'mouth/mouth-lowerlip-volume-incr':.25}
+    for k,w in R.items():
+        for q in ([k[1:]%x for x in 'lr'] if k[0]=='*' else [k]): TS.load_target(b,os.path.join(TG,q+'.target.gz'),weight=w,name=q.split('/')[1])
+    TS.bake_targets(b); rig=HS.add_builtin_rig(b,'game_engine'); f=lambda k,n:os.path.join(D,k,n,n+'.mhclo'); s='young_african_female' if mujer else 'young_african_male'; HS.set_character_skin(os.path.join(D,'skins',s,s+'.mhmat'),b,skin_type='ENHANCED_SSS')
     P=dict(b=b,rig=rig,ropa=[],mujer=mujer); P['ojos']=HS.add_mhclo_asset(f('eyes','high-poly'),b,asset_type='Eyes',subdiv_levels=0)
     for k,n in(('eyebrows','eyebrow006' if mujer else 'eyebrow001'),('eyelashes','eyelashes02' if mujer else 'eyelashes01'),('hair','ponytail01' if mujer else 'short04')): P[k]=HS.add_mhclo_asset(f(k,n),b,asset_type=k.capitalize(),subdiv_levels=0)
-    tinte(b,(1.,.93,.86) if mujer else (.68,.49,.37),gamma=.80 if mujer else 1.12); tinte(P['hair'],(.16,.12,.11) if mujer else (.35,.30,.28),True)
+    tinte(b,(1.,.93,.86) if mujer else (1.,.90,.80),gamma=.80 if mujer else .66); tinte(P['hair'],(.16,.12,.11) if mujer else (.35,.30,.28),True)
     for sl in b.material_slots:
         if not sl.material: continue
         for T in [sl.material.node_tree]+[x.node_tree for x in sl.material.node_tree.nodes if x.type=='GROUP' and x.node_tree]:
             for q in [x for x in T.nodes if x.type=='BSDF_PRINCIPLED' and not x.inputs['Normal'].links]:
                 t=T.nodes.new('ShaderNodeTexCoord'); v=T.nodes.new('ShaderNodeTexNoise'); v.inputs['Scale'].default_value=420; v.inputs['Detail'].default_value=3; T.links.new(t.outputs['Object'],v.inputs['Vector']); u=T.nodes.new('ShaderNodeBump'); u.inputs['Strength'].default_value=.22; u.inputs['Distance'].default_value=.0009; T.links.new(v.outputs[0],u.inputs['Height']); T.links.new(u.outputs[0],q.inputs['Normal'])
     huesos_torsion(b,rig)
-    B=rig.data.bones; P['h']=lambda n:B[n].head_local.copy(); rig.name='Ella' if mujer else 'El'; return P
+    B=rig.data.bones; P['h']=lambda n:B[n].head_local.copy()
+    if mujer: P['afro']=HS.add_mhclo_asset(f('hair','afro01'),b,asset_type='Hair',subdiv_levels=0)
+    else: P['hat']=HS.add_mhclo_asset(f('clothes','fedora01'),b,asset_type='Clothes',subdiv_levels=1)
+    P['_']=0; rig.name='Ella' if mujer else 'El'; return P
 def sonrisa(P,w):
     r='african' if P['mujer'] else 'caucasian'
     for n,k in w.items(): TS.load_target(P['b'],os.path.join(GES,r,n+'.target.gz'),weight=k,name=n)
@@ -101,7 +109,33 @@ def viste_ella(P):
         for i in range(32):
             for j in range(8): a,q=i*math.tau/32,j*math.tau/8; vs.append(c0+Vector((r*math.sin(q),(R+r*math.cos(q))*math.sin(a),(R+r*math.cos(q))*math.cos(a)))); fs.append((i*8+j,((i+1)%32)*8+j,((i+1)%32)*8+(j+1)%8,i*8+(j+1)%8))
         rigido(P,'Arete',vs,fs,'head',oro,0)
-    tacon(P,pl)
+    vuelo(P); flor(P); tacon(P,pl)
+def vuelo(P,largo=.40):
+    """falda de vuelo a media pierna: sigue la cadera de verdad y abre en ondas"""
+    zc=P['h']('pelvis').z+.052; N,K=120,16; V=[v.co for v in P['b'].data.vertices if v.index<13380 and abs(v.co.x)<.27 and zc-.5<v.co.z<zc+.05]; cy=sum(v.y for v in V if abs(v.z-zc)<.03)/max(1,sum(abs(v.z-zc)<.03 for v in V)); vs=[];uv=[];R=[0]*N
+    for k in range(K+1):
+        t=k/K; z=zc-largo*t; q=[v for v in V if abs(v.z-z)<.018]; rad=[max([math.hypot(v.x,v.y-cy) for v in q if abs((math.atan2(v.y-cy,v.x)-i*math.tau/N+math.pi)%math.tau-math.pi)<.13] or [0]) if t<.55 else 0 for i in range(N)]
+        for i in range(N): a=i*math.tau/N; R[i]=max(rad[i]+.013+.016*sm(.05,.35,t),R[i]+(.0125 if k else 0)*(.55+.45*t))
+        S=[sum(R[(i+j)%N] for j in range(-3,4))/7 for i in range(N)]
+        for i in range(N): a=i*math.tau/N; w=.024*t**1.4*math.sin(a*11+.6*math.sin(a*3)); vs.append(Vector(((max(S[i],R[i]*.985)+w)*math.cos(a),cy+(max(S[i],R[i]*.985)+w)*math.sin(a),z))); uv.append((i/N,t))
+    fs=[(k*N+i,(k+1)*N+i,(k+1)*N+(i+1)%N,k*N+(i+1)%N) for k in range(K) for i in range(N)]; m=bpy.data.meshes.new('Vuelo'); m.from_pydata(vs,[],fs); m.update(); L=m.uv_layers.new(name='UVMap')
+    for p in m.polygons:
+        p.use_smooth=True
+        for li in p.loop_indices: L.data[li].uv=uv[m.loops[li].vertex_index]
+    mt,*_=mat('TelaVuelo',(.5,.05,.05)); m.materials.append(mt); o=bpy.data.objects.new('Vuelo',m); bpy.context.collection.objects.link(o); o.parent=P['rig']; g={n:o.vertex_groups.new(name=n) for n in('pelvis','thigh_l','thigh_r')}
+    for i,(v,(u,t)) in enumerate(zip(vs,uv)): h=.72*sm(.04,.55,t); l=sm(-.13,.13,v.x); g['pelvis'].add([i],1-h,'REPLACE'); g['thigh_l'].add([i],h*l,'REPLACE'); g['thigh_r'].add([i],h*(1-l),'REPLACE')
+    a=o.modifiers.new('A','ARMATURE'); a.object=P['rig']; o.hide_render=True; P['vuelo']=o; return o
+def flor(P):
+    """flor de tela detrás de la oreja"""
+    hd=P['h']('head'); V=[v.co for v in P['b'].data.vertices if v.index<13380 and hd.z+.09<v.co.z<hd.z+.13 and v.co.x>0 and abs(v.co.y-hd.y-.01)<.03]; c=max(V,key=lambda q:q.x).copy(); c.x+=.013; n=Vector((.92,-.30,.22)).normalized(); u=n.cross(Z).normalized(); w=n.cross(u); vs=[];fs=[]
+    for capa,(r,al,m_) in enumerate(((.040,.004,6),(.029,.012,5),(.017,.019,4))):
+        for j in range(m_):
+            a0=j*math.tau/m_+capa*.5; i0=len(vs)
+            for i in range(6):
+                t=i/5; an=math.sin(math.pi*min(1,t*.86+.05))*r*.62
+                for k in(-1,-.4,.4,1): d=u*math.cos(a0)+w*math.sin(a0); e=u*-math.sin(a0)+w*math.cos(a0); vs.append(c+n*(al+.010*t*t-.004*k*k+.004*math.sin(j*2+t*3))+d*(r*t)+e*(an*k))
+            fs+=[(i0+i*4+k,i0+i*4+k+1,i0+i*4+k+5,i0+i*4+k+4) for i in range(5) for k in range(3)]
+    mt,*_=mat('TelaFlor',(.8,.02,.2)); o=rigido(P,'Flor',vs,fs,'head',mt,1); o.hide_render=True
 def tacon(P,pl,ang=34):
     """sandalia de baile: tiras a la medida, plantilla y tacon pensado para el pie en punta (ang grados)"""
     me=P['b'].data; h=P['h']; P['tacon']=ang; T='helper-tights'; tal,met=h('foot_l'),h('ball_l'); pie=[v.co.copy() for v in me.vertices if v.co.z<tal.z+.01 and v.co.x>0 and v.index<13380]; z0=min(v.z for v in pie); y0,y1=min(v.y for v in pie),max(v.y for v in pie); P['z0']=z0; P['y1']=y1
@@ -130,9 +164,9 @@ def viste_el(P):
     P['pantalon']=pieza(P,'Pantalon',lambda c:ank-.09<c.z<zc+.17 and (br(c)<-.12 or c.z<zc-.1) and abs(c.x)<.36,lambda c:.009+.012*sm(zc-.05,zc-.35,c.z)+.020*sm(ank+.28,ank,c.z),pa,[((0,0,ank-.012),-Z,None),((0,0,zc+.115),Z,None)])
     P['camisa']=pieza(P,'Camisa',lambda c:br(c)<.03 and c.z>zc+.02 and c.z<nk+.07 and not(abs(c.x)>.24 and c.z<zc-.02 and br(c)<-.3),lambda c:.010+.010*sm(.27,.40,abs(c.x))+.006*sm(zc+.25,zc+.10,c.z),ne,P['corte'](.012)+[((0,0,zc+.095),-Z,lambda c:abs(c.x)<.26),((0,0,nk+.010),Z,lambda c:abs(c.x)<.12),((0,0,V),(-.93,0,.36),lambda c:c.y<.0 and 0<=c.x<.14),((0,0,V),(.93,0,.36),lambda c:c.y<.0 and -.14<c.x<0)])
     def solapa(sx):   # ribete de saten en el escote
-        n=Vector((-.93*sx,0,.36)); q=Vector((0,0,V)); fl=lambda c:c.y<.0 and c.x*sx>-.002; pieza(P,'Solapa',lambda c:V-.06<c.z<nk+.06 and c.y<.02 and c.x*sx>-.02 and abs(c.x)<.17,.0145,fu,[(q+n*.006,n,None),(q-n*.028,-n,None),((0,0,nk+.008),Z,None),((0,0,0),(-sx,0,0),None),((0,.0,0),Y,None)],gr=.004)
+        n=Vector((-.93*sx,0,.36)); q=Vector((0,0,V)); fl=lambda c:c.y<.0 and c.x*sx>-.002; pieza(P,'Solapa',lambda c:V-.06<c.z<nk+.06 and c.y<.02 and c.x*sx>-.02 and abs(c.x)<.17,.0205,fu,[(q+n*.006,n,None),(q-n*.028,-n,None),((0,0,nk+.008),Z,None),((0,0,0),(-sx,0,0),None),((0,.0,0),Y,None)],gr=.004)
     solapa(1); solapa(-1)
-    pieza(P,'Cuello',lambda c:nk-.06<c.z<nk+.09 and abs(c.x)<.14,lambda c:.013+.014*sm(nk+.05,nk-.01,c.z),fu,[((0,0,nk+.002),-Z,None),((0,0,nk+.044),Z,None),((.030,0,0),-X,lambda c:c.y<0 and 0<c.x<.10),((-.030,0,0),X,lambda c:c.y<0 and -.10<c.x<0)],gr=.004)
+    pieza(P,'Cuello',lambda c:nk-.06<c.z<nk+.09 and abs(c.x)<.14,lambda c:.016+.015*sm(nk+.05,nk-.01,c.z),fu,[((0,0,nk+.002),-Z,None),((0,0,nk+.044),Z,None),((.030,0,0),-X,lambda c:c.y<0 and 0<c.x<.10),((-.030,0,0),X,lambda c:c.y<0 and -.10<c.x<0)],gr=.004)
     pieza(P,'Faja',lambda c:zc+.0<c.z<zc+.24 and abs(c.x)<.24,.0175,fu,[((0,0,zc+.150),Z,None),((0,0,zc+.078),-Z,None)],gr=.004); pieza(P,'Punos',lambda c:-.14<br(c)<.03 and abs(c.x)>.25,.0215,fu,P['corte'](.010)+[(p,-n,f) for p,n,f in P['corte'](.055)],gr=.004)
     for sx in(1,-1): lx=P['h']('thigh_l').x; pieza(P,'Franja',lambda c:ank-.09<c.z<zc+.10 and c.x*sx>.05 and (br(c)<-.12 or c.z<zc-.1) and abs(c.x)<.36,lambda c:.0115+.012*sm(zc-.05,zc-.35,c.z)+.020*sm(ank+.28,ank,c.z),oro,[((0,P['h']('calf_l').y+.012,0),Y,None),((0,P['h']('calf_l').y-.012,0),-Y,None),((0,0,ank-.012),-Z,None),((0,0,zc+.08),Z,None),((lx*sx,0,0),(-sx,0,0),None)],gr=.0015)
     z=HS.add_mhclo_asset(os.path.join(D,'clothes','shoes03','shoes03.mhclo'),P['b'],asset_type='Clothes',subdiv_levels=1); P['zap']=z; pl,*_=mat('PlataEl',(.80,.80,.84),.26,1); P['suela']=min(v.co.z for v in z.data.vertices)
@@ -252,7 +286,7 @@ if __name__=='__main__':
     a=sys.argv[sys.argv.index('--')+1:]; bpy.ops.wm.read_factory_settings(use_empty=True) if False else [bpy.data.objects.remove(o) for o in list(bpy.data.objects)]
     E=cuerpo(True); viste_ella(E); L=cuerpo(False); viste_el(L)
     sonrisa(E,{'mouth-corner-puller':1.,'mouth-upward-retraction':.35,'eye-left-slit':.25,'eye-right-slit':.25,'eyebrows-left-up':.25,'eyebrows-right-up':.25}); sonrisa(L,{'mouth-corner-puller':1.,'mouth-upward-retraction':.2,'eye-left-slit':.25,'eye-right-slit':.25})
-    posa(E,L); upd(); revisa(E,L); flecos(E,((.62,.115),(.30,.120),(0,.135)),E['fleco_mat'],Vector((.10,.06,0))); sala()
+    [setattr(q,'hide_render',True) for q in(E['afro'],L['hat'])]; posa(E,L); upd(); revisa(E,L); flecos(E,((.62,.115),(.30,.120),(0,.135)),E['fleco_mat'],Vector((.10,.06,0))); sala()
     S=bpy.context.scene; S.render.engine='CYCLES'; pr=bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type='OPTIX'; pr.get_devices(); [setattr(d,'use',d.type=='OPTIX') for d in pr.devices]; S.cycles.device='GPU'; S.cycles.samples=int(a[3]); S.cycles.use_denoising=True; S.cycles.denoiser='OPTIX'; S.view_settings.view_transform='AgX'; S.render.resolution_x=S.render.resolution_y=1400; S.render.resolution_percentage=int(a[2])
     for v in a[1].split(','): camara(v); S.render.filepath=a[0]+v+'.png'; bpy.ops.render.render(write_still=True); print('LISTA',v)
     if len(a)>4 and a[4]=='sil': siluetas(E,L,a[0])

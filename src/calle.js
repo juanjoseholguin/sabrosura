@@ -4,8 +4,8 @@ import {cartel,mural,lamina,tipo,chontaduros,palma,TINTAS,NUM} from './cartel.js
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 let sem=7;const rnd=()=>{sem=(sem*16807)%2147483647;return sem/2147483647},R=(a,b)=>a+rnd()*(b-a)
 const lienzo=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c}
-const tex=(c,srgb=true,rx=1,ry=1)=>{const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
-function ruido(g,w,h,n,a,b,al){for(let i=0;i<n;i++){const r=R(a,b);g.fillStyle=rnd()<.5?`rgba(0,0,0,${al})`:`rgba(255,255,255,${al})`;g.beginPath();g.ellipse(R(0,w),R(0,h),r,r*R(.3,1),R(0,3),0,7);g.fill()}}
+export const tex=(c,srgb=true,rx=1,ry=1)=>{const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+export function ruido(g,w,h,n,a,b,al){for(let i=0;i<n;i++){const r=R(a,b);g.fillStyle=rnd()<.5?`rgba(0,0,0,${al})`:`rgba(255,255,255,${al})`;g.beginPath();g.ellipse(R(0,w),R(0,h),r,r*R(.3,1),R(0,3),0,7);g.fill()}}
 const std=(o)=>new THREE.MeshStandardMaterial(o)
 function pared(color,zoc,w,h){
   const P=120,W=Math.round(w*P),H=Math.round(h*P),c=lienzo(W,H,g=>{g.fillStyle=color;g.fillRect(0,0,W,H);ruido(g,W,H,320,4,60,.028);ruido(g,W,H,1100,.6,3,.05)
@@ -17,8 +17,8 @@ function pared(color,zoc,w,h){
   const b=(pared.b??=lienzo(512,512,g=>{g.fillStyle='#808080';g.fillRect(0,0,512,512);ruido(g,512,512,3500,.6,7,.09)}))
   return std({map:tex(c),bumpMap:tex(b,false,w/2,h/2),bumpScale:2.2,roughness:.92})
 }
-const madera=(c)=>{const l=lienzo(256,512,g=>{g.fillStyle=c;g.fillRect(0,0,256,512);for(let i=0;i<220;i++){g.fillStyle=`rgba(0,0,0,${R(.02,.13)})`;g.fillRect(R(0,256),0,R(.5,3),512)}ruido(g,256,512,200,1,5,.06)});return std({map:tex(l),roughness:.6})}
-const caja=(w,h,d,m,x,y,z,p,som=true)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=som;o.receiveShadow=true;p.add(o);return o}
+export const madera=(c)=>{const l=lienzo(256,512,g=>{g.fillStyle=c;g.fillRect(0,0,256,512);for(let i=0;i<220;i++){g.fillStyle=`rgba(0,0,0,${R(.02,.13)})`;g.fillRect(R(0,256),0,R(.5,3),512)}ruido(g,256,512,200,1,5,.06)});return std({map:tex(l),roughness:.6})}
+export const caja=(w,h,d,m,x,y,z,p,som=true)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=som;o.receiveShadow=true;p.add(o);return o}
 const interior=(tono)=>tex(lienzo(256,320,g=>{const q=g.createRadialGradient(150,60,10,128,150,260);q.addColorStop(0,'#ffe9b8');q.addColorStop(.35,tono);q.addColorStop(1,'#3a1c0c');g.fillStyle=q;g.fillRect(0,0,256,320);g.fillStyle='rgba(52,24,12,.7)';g.fillRect(0,232,120,88);g.fillRect(150,196,62,124);g.fillStyle='rgba(70,34,18,.55)';g.fillRect(158,70,46,60);g.fillRect(40,60,60,42);for(let x=0;x<256;x+=2){const d=Math.abs(x-128)/128;if(d>.52){const k=.5+.5*Math.sin(x*.33+Math.sin(x*.07)*3);g.fillStyle=`rgba(${190+50*k|0},${140+50*k|0},${90+40*k|0},.86)`;g.fillRect(x,0,2,320)}}}))
 function reja(w,h,m,p,x,y,z){const g=new THREE.CylinderGeometry(.009,.009,1,6),n=Math.round(w/.11),I=new THREE.InstancedMesh(g,m,n+1+3),M=new THREE.Matrix4(),q=new THREE.Quaternion(),q2=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,Math.PI/2));for(let i=0;i<=n;i++)I.setMatrixAt(i,M.compose(new THREE.Vector3(x-w/2+w*i/n,y,z),q,new THREE.Vector3(1,h,1)));for(let i=0;i<3;i++)I.setMatrixAt(n+1+i,M.compose(new THREE.Vector3(x,y-h/2+h*i/2,z),q2,new THREE.Vector3(1,w,1)));p.add(I)}
 function casa({w,h,color,zoc,puerta,pisos=1,abierta,liso}){
@@ -39,13 +39,13 @@ function casa({w,h,color,zoc,puerta,pisos=1,abierta,liso}){
   T.castShadow=true;G.add(T);const al=caja(w,.05,1.2,marco,0,h-.02,.05,G);al.rotation.x=.42
   return G
 }
-function parlante(){ // equipo de sonido de caja, de los que se sacan a la puerta
+export function parlante(){ // equipo de sonido de caja, de los que se sacan a la puerta
   const G=new THREE.Group(),mad=madera('#4a2415'),neg=std({color:0x0d0c0c,roughness:.75}),cromo=std({color:0xd9d4c8,metalness:1,roughness:.25}),cart=std({color:0x1b1816,roughness:.6,side:2});G.conos=[]
   for(const[y,h,r]of[[.55,1.1,.30],[1.45,.70,.17]]){const c=new THREE.Mesh(new RoundedBoxGeometry(.92,h,.62,3,.02),mad);c.position.y=y;c.castShadow=c.receiveShadow=true;G.add(c);caja(.82,h-.1,.02,neg,0,y,.312,G,false)
     for(const x of r>.2?[0]:[-.21,.21]){const a=new THREE.Mesh(new THREE.TorusGeometry(r,.018,10,40),cromo);a.position.set(x,y,.33);G.add(a);const k=new THREE.Mesh(new THREE.LatheGeometry([[0,-.10],[r*.3,-.09],[r*.36,-.105],[r*.86,-.01],[r*.93,.012],[r,0]].map(p=>new THREE.Vector2(...p)),40),cart);k.rotation.x=Math.PI/2;k.position.set(x,y,.335);G.add(k);G.conos.push(k)}}
   for(const x of[-.46,.46])for(const y of[.03,1.07]){caja(.05,.06,.64,cromo,x,y,0,G,false)}return G
 }
-function silla(c){const G=new THREE.Group(),m=std({color:c,roughness:.45});const s=new THREE.Mesh(new RoundedBoxGeometry(.42,.035,.42,3,.015),m);s.position.y=.44;s.castShadow=true;G.add(s);const e=new THREE.Mesh(new RoundedBoxGeometry(.42,.42,.03,3,.014),m);e.position.set(0,.70,-.21);e.rotation.x=-.16;e.castShadow=true;G.add(e);for(const x of[-.18,.18])for(const z of[-.18,.18]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.018,.013,.44,8),m);p.position.set(x*1.05,.22,z*1.05);p.castShadow=true;G.add(p)}return G}
+export function silla(c){const G=new THREE.Group(),m=std({color:c,roughness:.45});const s=new THREE.Mesh(new RoundedBoxGeometry(.42,.035,.42,3,.015),m);s.position.y=.44;s.castShadow=true;G.add(s);const e=new THREE.Mesh(new RoundedBoxGeometry(.42,.42,.03,3,.014),m);e.position.set(0,.70,-.21);e.rotation.x=-.16;e.castShadow=true;G.add(e);for(const x of[-.18,.18])for(const z of[-.18,.18]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.018,.013,.44,8),m);p.position.set(x*1.05,.22,z*1.05);p.castShadow=true;G.add(p)}return G}
 // la calle que sube a la loma: casitas de colores y, arriba, una capilla blanca con torre de ladrillo
 function loma(baja){
   const G=new THREE.Group(),C=new THREE.CatmullRomCurve3([[1.9,.02,-5],[2.1,.35,-11],[3.4,1.2,-18],[5.6,2.3,-27],[7.6,3.3,-36]].map(p=>new THREE.Vector3(...p))),e=.16
@@ -68,8 +68,17 @@ function carrito(){ // chontaduro con sal y miel
   const fr=new THREE.InstancedMesh(new THREE.SphereGeometry(.052,12,10),std({roughness:.38}),64),M=new THREE.Matrix4(),q=new THREE.Quaternion(),c=new THREE.Color();let i=0;for(let y=0;y<4;y++)for(let a=0;a<6-y;a++)for(let b=0;b<4-y&&i<64;b++){M.compose(new THREE.Vector3(-.42+(a-(5-y)/2)*.10+R(-.01,.01),1.13+y*.078,(b-(3-y)/2)*.10),q.setFromEuler(new THREE.Euler(R(0,3),0,R(0,3))),new THREE.Vector3(1,1.12,1));fr.setMatrixAt(i,M);fr.setColorAt(i++,c.setHSL(R(.02,.09),.9,R(.36,.5)))}fr.count=i;fr.castShadow=true;G.add(fr)
   for(const[x,z,k]of[[.18,.1,0xe0a020],[.34,-.05,0xf0e6cc],[.50,.12,0xe0a020]]){const b=new THREE.Mesh(new THREE.CylinderGeometry(.05,.055,.24,14),std({color:k,roughness:.2,transparent:true,opacity:.92}));b.position.set(x,1.20,z);b.castShadow=true;G.add(b)}
   const pa=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,1.5,8),cr);pa.position.set(.05,1.75,-.15);G.add(pa);const so=tex(lienzo(512,8,g=>{for(let k=0;k<8;k++){g.fillStyle=['#d8145f','#f3e6c8','#f9b81c','#f3e6c8'][k%4];g.fillRect(k*64,0,64,8)}})),pr=new THREE.Mesh(new THREE.ConeGeometry(1.0,.40,24,1,true),std({map:so,side:2,roughness:.8,emissive:0xffffff,emissiveMap:so,emissiveIntensity:.10}));pr.position.set(.05,2.42,-.15);pr.castShadow=true;G.add(pr);return G}
+export function cielo(G,cs=['#151a55','#2c2570','#6a2c86','#b82c78','#ee5a3c','#fbb040','#5a2a3a']){
+  // atardecer sobre los Farallones y el cerro con sus tres cruces
+  const cie=new THREE.Mesh(new THREE.SphereGeometry(70,24,24),new THREE.MeshBasicMaterial({side:1,fog:false,map:tex(lienzo(64,1024,g=>{const q=g.createLinearGradient(0,0,0,1024);[0,.30,.40,.445,.475,.50,.52].forEach((p,i)=>q.addColorStop(p,cs[i]));g.fillStyle=q;g.fillRect(0,0,64,1024)}))}));G.add(cie)
+  const mon=new THREE.Mesh(new THREE.PlaneGeometry(120,24),new THREE.MeshBasicMaterial({fog:false,transparent:true,map:tex(lienzo(2048,410,g=>{
+    for(let i=0;i<9;i++){const y=R(20,190),x=R(0,2048),w=R(120,420);g.fillStyle=`rgba(${rnd()<.5?'255,170,120':'240,90,130'},${R(.18,.4)})`;for(let k=0;k<5;k++){g.beginPath();g.ellipse(x+R(-w/2,w/2),y+R(-7,7),R(w*.2,w*.5),R(3,9),0,0,7);g.fill()}}
+    const cr=(c,b,a,f,p)=>{g.fillStyle=c;g.beginPath();g.moveTo(0,410);for(let x=0;x<=2048;x+=4)g.lineTo(x,b-a*(.6*Math.sin(x*f+p)+.3*Math.sin(x*f*2.3+p*2)+.12*Math.sin(x*f*7+p)+.05*Math.sin(x*f*19)));g.lineTo(2048,410);g.fill()};cr('#8a3a78',212,44,.0052,1.2);cr('#5a2a6a',258,34,.0068,3.9);cr('#3a2456',300,20,.0088,.4)
+    const cx=742,cy=236;g.fillStyle='#3a2456';g.beginPath();g.moveTo(cx-190,330);g.quadraticCurveTo(cx-40,cy-8,cx,cy);g.quadraticCurveTo(cx+60,cy,cx+230,330);g.fill();g.fillStyle='#f3e6c8';for(const[x,h]of[[-17,17],[0,23],[17,17]]){g.fillRect(cx+x-1.3,cy-h+3,2.6,h);g.fillRect(cx+x-5,cy-h+8,10,2.4)}
+    for(let i=0;i<620;i++){const x=R(0,2048),y=312+R(0,1)**1.3*80;g.fillStyle=rnd()<.8?`rgba(255,${R(180,225)|0},120,${R(.35,.95)})`:'rgba(230,235,255,.7)';g.fillRect(x,y,R(1,2.3),R(1,2.2))}}))}));mon.position.set(0,7.2,-56);G.add(mon)
+}
 export function calle(baja){
-  const G=new THREE.Group(),v={grupo:G,focos:[],conos:[]}
+  const G=new THREE.Group(),v={grupo:G,focos:[],conos:[],luz:{fondo:null,niebla:[0x9a4a78,.0085],hemi:[0xc48ad8,0x8a4630,.95],exp:.86,clave:[0xffc98c,92],relleno:[0xb4bcf0,30],contra:[0xffa24e,1],contra2:[0xff8a5a,1],fach:[[-6,3.3,-3.6,0xffb060,1],[-1.7,2.7,-3.6,0xffb060,1],[3.6,3.4,-3.6,0xffb060,1],[8.5,3.2,-3.6,0xffb060,1]]}}
   // piso: asfalto gastado, con humedad y remiendos
   const A=lienzo(1024,1024,g=>{g.fillStyle='#4a4644';g.fillRect(0,0,1024,1024);ruido(g,1024,1024,260,20,130,.03);ruido(g,1024,1024,9000,.5,2.4,.13);g.strokeStyle='rgba(12,10,10,.55)';for(let i=0;i<9;i++){g.lineWidth=R(1,3);g.beginPath();let x=R(0,1024),y=R(0,1024);g.moveTo(x,y);for(let k=0;k<30;k++)g.lineTo(x+=R(-18,20),y+=R(-16,18));g.stroke()}})
   const Ru=lienzo(512,512,g=>{g.fillStyle='#d2d2d2';g.fillRect(0,0,512,512);for(let i=0;i<13;i++){const x=R(0,512),y=R(0,512),r=R(25,85),q=g.createRadialGradient(x,y,r*.35,x,y,r);q.addColorStop(0,'rgba(48,48,48,.95)');q.addColorStop(1,'rgba(48,48,48,0)');g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r)}ruido(g,512,512,1500,.5,2,.07)})
@@ -111,19 +120,13 @@ export function calle(baja){
   // festones de papel
   const pal2=['#f9b81c','#d8145f','#1868a0','#f3e6c8','#0f8a66','#ee5a24'],pap=new THREE.PlaneGeometry(.26,.30),nP=70,PI=new THREE.InstancedMesh(pap,std({side:2,roughness:.9,emissive:0xffffff,emissiveIntensity:.06}),nP*2);let k=0
   for(const[a,b,f]of[[V(-8,5.2,-3.2),V(9,5.4,-3.6),1.1],[V(-9,5.3,.2),V(9,5.2,-.8),1.0]]){const c=cuerda(a,b,f,.006);for(let i=0;i<nP;i++){const p=c.getPoint((i+.5)/nP);M.compose(V(p.x,p.y-.16,p.z),new THREE.Quaternion().setFromEuler(new THREE.Euler(R(-.35,.35),R(-.2,.2),R(-.1,.1))),V(1,1,1));PI.setMatrixAt(k,M);PI.setColorAt(k++,new THREE.Color(pal2[i%6]))}}G.add(PI)
-  // atardecer sobre los Farallones y el cerro con sus tres cruces
-  const cie=new THREE.Mesh(new THREE.SphereGeometry(70,24,24),new THREE.MeshBasicMaterial({side:1,fog:false,map:tex(lienzo(64,1024,g=>{const q=g.createLinearGradient(0,0,0,1024);[[0,'#151a55'],[.30,'#2c2570'],[.40,'#6a2c86'],[.445,'#b82c78'],[.475,'#ee5a3c'],[.50,'#fbb040'],[.52,'#5a2a3a']].forEach(p=>q.addColorStop(...p));g.fillStyle=q;g.fillRect(0,0,64,1024)}))}));G.add(cie)
-  const mon=new THREE.Mesh(new THREE.PlaneGeometry(120,24),new THREE.MeshBasicMaterial({fog:false,transparent:true,map:tex(lienzo(2048,410,g=>{
-    for(let i=0;i<9;i++){const y=R(20,190),x=R(0,2048),w=R(120,420);g.fillStyle=`rgba(${rnd()<.5?'255,170,120':'240,90,130'},${R(.18,.4)})`;for(let k=0;k<5;k++){g.beginPath();g.ellipse(x+R(-w/2,w/2),y+R(-7,7),R(w*.2,w*.5),R(3,9),0,0,7);g.fill()}}
-    const cr=(c,b,a,f,p)=>{g.fillStyle=c;g.beginPath();g.moveTo(0,410);for(let x=0;x<=2048;x+=4)g.lineTo(x,b-a*(.6*Math.sin(x*f+p)+.3*Math.sin(x*f*2.3+p*2)+.12*Math.sin(x*f*7+p)+.05*Math.sin(x*f*19)));g.lineTo(2048,410);g.fill()};cr('#8a3a78',212,44,.0052,1.2);cr('#5a2a6a',258,34,.0068,3.9);cr('#3a2456',300,20,.0088,.4)
-    const cx=742,cy=236;g.fillStyle='#3a2456';g.beginPath();g.moveTo(cx-190,330);g.quadraticCurveTo(cx-40,cy-8,cx,cy);g.quadraticCurveTo(cx+60,cy,cx+230,330);g.fill();g.fillStyle='#f3e6c8';for(const[x,h]of[[-17,17],[0,23],[17,17]]){g.fillRect(cx+x-1.3,cy-h+3,2.6,h);g.fillRect(cx+x-5,cy-h+8,10,2.4)}
-    for(let i=0;i<620;i++){const x=R(0,2048),y=312+R(0,1)**1.3*80;g.fillStyle=rnd()<.8?`rgba(255,${R(180,225)|0},120,${R(.35,.95)})`:'rgba(230,235,255,.7)';g.fillRect(x,y,R(1,2.3),R(1,2.2))}}))}));mon.position.set(0,7.2,-56);G.add(mon)
+  cielo(G)
   return v
 }
 export function luces(s,baja){
-  s.add(new THREE.HemisphereLight(0xc48ad8,0x8a4630,.95))
-  const L=(c,i,p,a,ang,pen,som)=>{const l=new THREE.SpotLight(c,i,0,ang,pen,1.6);l.position.set(...p);l.target.position.set(...a);if(som){l.castShadow=true;l.shadow.mapSize.set(baja?1024:2048,baja?1024:2048);l.shadow.bias=-.0004;l.shadow.normalBias=.02;l.shadow.radius=4;l.shadow.camera.near=1;l.shadow.camera.far=16}s.add(l,l.target);return l}
-  const r={clave:L(0xffc98c,92,[-2.6,4.6,4.4],[0,.9,-.4],.62,.8,true),relleno:L(0xb4bcf0,30,[4.4,2.6,4.2],[0,1,0],.6,1),contra:L(0xffa24e,95,[1.6,4.0,-3.9],[0,1,0],.7,.7,!baja),contra2:L(0xff8a5a,55,[-3.4,2.6,-3.4],[0,1.1,0],.7,.8)}
+  const hemi=new THREE.HemisphereLight(0xc48ad8,0x8a4630,.95);s.add(hemi)
+  const L=(c,i,p,a,ang,pen,som)=>{const l=new THREE.SpotLight(c,i,0,ang,pen,1.6);l.position.set(...p);l.target.position.set(...a);if(som){l.castShadow=true;l.shadow.mapSize.set(baja?1024:2048,baja?1024:2048);l.shadow.bias=-.0009;l.shadow.normalBias=.05;l.shadow.radius=4;l.shadow.camera.near=1;l.shadow.camera.far=16}s.add(l,l.target);return l}
+  const r={hemi,clave:L(0xffc98c,92,[-2.6,4.6,4.4],[0,.9,-.4],.62,.8,true),relleno:L(0xb4bcf0,30,[4.4,2.6,4.2],[0,1,0],.6,1),contra:L(0xffa24e,95,[1.6,4.0,-3.9],[0,1,0],.7,.7,!baja),contra2:L(0xff8a5a,55,[-3.4,2.6,-3.4],[0,1.1,0],.7,.8)}
   r.fach=[];for(const[x,y,i]of[[-6,3.3,8],[-1.7,2.7,9],[3.6,3.4,9],[8.5,3.2,7]]){const p=new THREE.PointLight(0xffb060,i,9,1.7);p.position.set(x,y,-3.6);s.add(p);r.fach.push([p,i])}
   return r
 }

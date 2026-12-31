@@ -1,3 +1,4 @@
+import {L} from './textos.js'
 // Notas y jurado. Pie izquierdo: 1, 3, 6. Derecho: 2, 5, 7. Patadita: 4 y 8.
 export const TUNING={
   eso:.055,      // segundos de margen para "¡Eso!"
@@ -16,11 +17,11 @@ export class Jurado{
   constructor(notas,T,cb){this.n=notas;this.T=T;this.cb=cb;this.i=0;this.racha=0;this.mejor=0;this.puntos=0;this.sal=TUNING.arranca;this.cu={eso:0,bien:0,fue:0,patada:0,patadas:0};this.err=[];this.v=Math.min(TUNING.bien,T*.36);this.e=Math.min(TUNING.eso,T*.2)}
   get mult(){return Math.min(TUNING.tope,1+Math.floor(this.racha/TUNING.escalon))}
   falla(n,m){this.racha=0;this.cu.fue++;this.sal=Math.max(0,this.sal-TUNING.baja);n.r='fue';this.cb('fue',n,m)}
-  avanza(t){while(this.i<this.n.length){const n=this.n[this.i];if(n.r){this.i++;continue}if(t>n.b*this.T+this.v){if(n.p==='p')this.cu.patadas++;this.falla(n,n.p==='p'?`Te faltó el ${n.c}`:'Se fue');this.i++}else break}}
+  avanza(t){while(this.i<this.n.length){const n=this.n[this.i];if(n.r){this.i++;continue}if(t>n.b*this.T+this.v){if(n.p==='p')this.cu.patadas++;this.falla(n,n.p==='p'?L('falto',n.c):L('sefue'));this.i++}else break}}
   toca(p,t){let m=null,d=9;for(let k=this.i;k<this.n.length;k++){const n=this.n[k],x=t-n.b*this.T;if(x<-this.v)break;if(!n.r&&Math.abs(x)<=this.v&&Math.abs(x)<d){d=Math.abs(x);m=n}}
-    if(!m){const s=this.n.find((n,k)=>k>=this.i&&!n.r);this.cb('nada',null,s&&s.b*this.T-t<this.T*.8?'Vas antes':'');return}
+    if(!m){const s=this.n.find((n,k)=>k>=this.i&&!n.r);this.cb('nada',null,s&&s.b*this.T-t<this.T*.8?L('antes'):'');return}
     const x=t-m.b*this.T;this.err.push(x);if(m.p==='p')this.cu.patadas++
-    if(p!==m.p&&p!=='x'){this.falla(m,m.p==='p'?'Ahí iba la patadita':m.p==='i'?'Ese era el izquierdo':'Ese era el derecho');return}
+    if(p!==m.p&&p!=='x'){this.falla(m,m.p==='p'?L('ahipat'):L(m.p==='i'?'eraizq':'erader'));return}
     const r=d<=this.e?'eso':'bien',pat=m.p==='p';m.r=r;this.racha++;this.mejor=Math.max(this.mejor,this.racha);this.cu[r]++;if(pat)this.cu.patada++
-    this.puntos+=Math.round((pat&&r==='eso'?TUNING.puntos.patada:TUNING.puntos[r])*this.mult);this.sal=Math.min(1,this.sal+(pat?TUNING.sube.patada:TUNING.sube[r]));this.cb(r,m,r==='eso'?(pat?'¡Sabor!':'¡Eso!'):x<0?'Bien, un pelo antes':'Bien, un pelo tarde')}
+    this.puntos+=Math.round((pat&&r==='eso'?TUNING.puntos.patada:TUNING.puntos[r])*this.mult);this.sal=Math.min(1,this.sal+(pat?TUNING.sube.patada:TUNING.sube[r]));this.cb(r,m,r==='eso'?L(pat?'sabor':'eso'):L(x<0?'peloantes':'pelotarde'))}
 }

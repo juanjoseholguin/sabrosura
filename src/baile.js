@@ -32,11 +32,11 @@ export class Pareja{
   pose(t,dt=0,op={}){
     this.solo=!!op.solo;const am=op.amplitud??1,e=this.e=this.estado(t),w=Math.PI*2,re=.014*Math.sin(w*t/2+.6)
     this.grupo.position.x=e.dx;this.grupo.rotation.y=e.orb;const sep=SEP+.055*e.ab
-    this.ella.g.position.set(sep,0,-.02);this.ella.g.rotation.y=this.solo?0:mez(-52,-15,e.ab)*R+e.gE;this.el.g.position.set(this.solo?0:-sep,0,-.02);this.el.g.rotation.y=this.solo?0:mez(52,15,e.ab)*R+e.gL
+    this.ella.g.position.set(this.solo?0:sep,0,-.02);this.ella.g.rotation.y=this.solo?0:mez(-52,-15,e.ab)*R+e.gE;this.el.g.position.set(this.solo?0:-sep,0,-.02);this.el.g.rotation.y=this.solo?0:mez(52,15,e.ab)*R+e.gL
     // manos unidas: descansan a la altura del pecho, suben en las vueltas y bajan al abrirse
     const J=V(.012*Math.sin(w*t/8),1.10+re,.235).lerp(V(0,1.0+re,.20),e.ab).lerp(V(SEP-.135,1.80,.07),e.aE),Jl=J.clone().lerp(V(-.10,1.86,.10),e.aL),Je=J.clone().lerp(V(.09,1.13+re,.30),e.aL) // en la vuelta de él se sueltan
-    this.cuerpo(this.el,t,am,Jl,{hombre:true,e,solo:op.solo,patada:op.patada})
-    if(!op.solo)this.cuerpo(this.ella,t+4,am,Je,{e,patada:op.patada})
+    if(!op.solo||!op.sigue)this.cuerpo(this.el,t,am,Jl,{hombre:true,e,solo:op.solo,patada:op.patada})
+    if(!op.solo||op.sigue)this.cuerpo(this.ella,t+4,am,Je,{e,solo:op.solo,patada:op.patada})
   }
   cuerpo(c,t,am,J,o){
     const m=c.mujer,k=m?.94:1,w=Math.PI*2,pe=curva(PESO,t)*am,peT=curva(PESO,t-.16)*am,pa=o.patada??1,e=o.e,ab=e.ab,arr=m?e.aE:e.aL,otro=m?e.aL:e.aE,dt=m?4:0

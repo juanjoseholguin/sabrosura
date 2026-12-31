@@ -2,13 +2,13 @@
 
 [Play it in the browser](https://sabrosura-game.vercel.app)
 
-![Cover](docs/cover.jpg)
+![The start screen, with a couple dancing in the salsa club](docs/cover.jpg)
 
-A browser rhythm game for people who can't dance. It walks you through the basic step of salsa caleña on a made-up street in Cali, somewhere between Barrio Obrero and San Antonio. The game is in Spanish.
+A browser rhythm game for people who can't dance. It teaches the basic step of salsa caleña, count by count, and then lets you dance it to the game's own song or to yours. English and Spanish.
 
 Most salsa rests on the 4 and the 8. In Cali those counts get a small kick, the *patadita*, and the whole game is built around it.
 
-| | | |
+| The block | The salsa club | The street fair |
 |---|---|---|
 | ![](docs/1.jpg) | ![](docs/2.jpg) | ![](docs/3.jpg) |
 
@@ -16,23 +16,36 @@ Most salsa rests on the 4 and the 8. In Cali those counts get a small kick, the 
 
 `npm install`, then `npm run dev`.
 
-F for the left foot, J for the right, Space for the kick, R to start again. On a phone, each half of the screen is a foot. Five short lessons come before the song. Without 3D the same game runs as footprints seen from above, and the settings include latency calibration.
+Tiles fall towards the floor: F for the left foot, J for the right, Space for the kick, R to start again. On a phone, tap the three lanes.
+
+- Six lessons come first. Each one has three parts: watch it, dance it, tap it.
+- Lead or follow, five outfits for each dancer, three places to dance.
+- Without 3D the same game runs as footprints seen from above. The settings include latency calibration, a mode where you can't lose, and less motion.
+
+## Dance to your song
+
+- **Your files.** The game finds the beat in the browser. Nothing is uploaded. If the 1 lands in the wrong place, you correct it with one tap.
+- **YouTube.** Paste a video or a playlist. It plays in YouTube's own player, always in view, and you tap 16 beats once per song.
+- **Playing somewhere else.** Start the song on any app or speaker, tap 16 beats, and the game follows your timing.
+
+Spotify and Apple Music are not connected: Spotify's rules leave games out, and Apple's kit needs a paid membership.
 
 ## How it is made
 
-- three.js and Vite, no engine. Everything follows the Web Audio clock, not the frame rate.
+- three.js and Vite, no engine. Everything follows the audio clock, not the frame rate.
 - The dance is written as counts and places on the floor (`src/pasos.js`). Legs, hips, chest and hands are solved from there on every frame, so planted feet stay planted.
-- The street, the tile floor and ten letterpress-style posters are drawn in code (`src/calle.js`, `src/cartel.js`).
+- Beat tracking is spectral flux plus dynamic programming, after Ellis (2007), and the bass pattern suggests where the 1 falls (`src/ritmo-auto.js`).
+- The places, the floors and the letterpress-style posters are drawn in code (`src/calle.js`, `src/lugares.js`, `src/cartel.js`).
 - The linocut portraits are the game's own characters, converted by `tools/grabado.py`.
 - The song is original, written and synthesised in Python (`tools/cancion.py`).
 
 The scripts in `tools/` are the ones used to make the assets. They expect a local Blender setup and are here for reference.
 
-Not tested yet with real phones, beginners or a caleño dancer.
+Not tested yet on real phones, with beginners or with a caleño dancer. Beat finding has been tested only with the game's own song, also slowed down and with an uneven tempo.
 
 ## Credits
 
-Base bodies and clothes from [MakeHuman](http://www.makehumancommunity.org) (CC0). three.js (MIT). Type: Truculenta and Overpass (OFL). The posters are original, inspired by Cali's letterpress workshops, with no link to any of them. The street and its neighbours are invented.
+Base bodies and clothes from [MakeHuman](http://www.makehumancommunity.org) (CC0). three.js (MIT). Type: Truculenta and Overpass (OFL). The posters and record covers are original, inspired by Cali's letterpress workshops, with no link to any of them. The places and their people are invented.
 
 About the 4 and the 8: [El País, Cali](https://www.elpais.com.co/cali/cuales-son-las-caracteristicas-del-estilo-caleno-para-bailar-la-salsa.html).
 
