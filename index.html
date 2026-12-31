@@ -6,7 +6,6 @@
 <title>Sabrosura: aprende a bailar salsa caleña</title>
 <meta name="description" content="Juego web de ritmo que enseña el paso básico de la salsa caleña y su patadita, en una cuadra de Cali.">
 <meta name="theme-color" content="#21140f">
-<meta property="og:type" content="website"><meta property="og:url" content="https://sabrosura-game.vercel.app/"><meta property="og:title" content="Sabrosura"><meta property="og:description" content="Learn to dance salsa the way they do in Cali, then dance to your own songs."><meta property="og:image" content="https://sabrosura-game.vercel.app/og.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23c4155f'/%3E%3Cpath d='M14 5c-5 1-5 9-3 13 2 3 7 2 8-1 1-5 0-13-5-12zM12 21h7v6h-7z' fill='%23f4e7c6'/%3E%3C/svg%3E">
 <link rel="preload" href="f/truculenta-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/src/estilo.css">
@@ -37,6 +36,7 @@
   <nav hidden><button id="aprender" class="fuerte" data-t="aprender"></button><button id="bailar" data-t="bailar"></button><button id="usar" data-t="usa"></button><button id="trajes" class="amar" data-t="trajes"></button><button id="ajustes" class="texto" data-t="ajustes"></button></nav>
 </div></main>
 <section id="ropero" hidden><h2 data-t="trajes"></h2><h3 data-t="donde"></h3><div class="lu"></div><h3 data-t="ella"></h3><div class="tj" data-q="ella"></div><h3 data-t="el"></h3><div class="tj" data-q="el"></div><button id="tjsal" class="fuerte" data-t="listo"></button></section>
+<section id="disco" hidden><h2 data-t="discoh"></h2><div class="di"></div><button id="disal" class="texto" data-t="volver"></button></section>
 <section id="usa" hidden><h2 data-t="usa"></h2>
   <div class="elige"><p data-t="usa1"></p><button id="uarch" class="fuerte" data-t="usaf"></button><input id="ufile" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac" multiple hidden>
     <form id="uform"><label for="uurl" data-t="usa2"></label><div><input id="uurl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="youtube.com/…"><button data-t="usay"></button></div></form>
@@ -53,7 +53,7 @@
   <label class="op"><span><span data-t="quieto"></span><small data-t="quieto2"></small></span><input id="quieto" type="checkbox"></label>
   <label class="op"><span data-t="calidad"></span><select id="cal"><option value="auto" data-t="auto"></option><option value="alta" data-t="alta"></option><option value="baja" data-t="bajac"></option></select></label>
   <div class="op"><span><span data-t="atiempo"></span><small id="ajt"></small></span><button id="calib" class="chico" data-t="calibrar"></button></div>
-  <div id="cred"><h3 data-t="creditos"></h3><p data-t="cr1"></p><p data-t="cr2"></p><p data-t="cr3"></p><p data-t="cr4"></p></div>
+  <div id="cred"><h3 data-t="creditos"></h3><p data-t="cr1"></p><p data-t="cr5"></p><p data-t="cr2"></p><p data-t="cr3"></p><p data-t="cr4"></p></div>
   <button id="ajsal" class="fuerte" data-t="listo"></button></dialog>
 <dialog id="dcal"><h2 data-t="calibrar"></h2><p data-t="cal1"></p><button id="toc" class="fuerte" data-t="tocar"></button><p id="cres" aria-live="polite"></p><button id="cno" class="texto" data-t="cancelar"></button></dialog>
 <noscript>Sabrosura necesita JavaScript para sonar y moverse. / Sabrosura needs JavaScript to play.</noscript>
