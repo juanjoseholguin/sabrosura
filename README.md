@@ -1,6 +1,6 @@
 # Sabrosura
 
-[Play it in the browser](https://sabrosura-game.vercel.app)
+[Play it in the browser](https://sabrosura-game.vercel.app) · [Read the case](https://www.behance.net/gallery/260749275/Sabrosura-a-salsa-game-for-people-who-cant-dance)
 
 ![The start screen, with a couple dancing in the salsa club](docs/cover.jpg)
 
