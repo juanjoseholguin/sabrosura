@@ -35,14 +35,14 @@ Spotify and Apple Music are not connected: Spotify's rules leave games out, and 
 
 - three.js and Vite, no engine. Everything follows the audio clock, not the frame rate.
 - The dance is written as counts and places on the floor (`src/pasos.js`). Legs, hips, chest and hands are solved from there on every frame, so planted feet stay planted.
-- Beat tracking is spectral flux plus dynamic programming, after Ellis (2007), and the bass pattern suggests where the 1 falls (`src/ritmo-auto.js`).
+- Beat tracking (`src/ritmo-auto.js`) looks for the tempo whose eight-beat cycle best explains the rhythm. Steady songs get an exact grid; uneven ones are followed beat by beat with dynamic programming, after Ellis (2007). The bass pattern, chord changes and section changes vote on where the 1 falls.
 - The places, the floors and the letterpress-style posters are drawn in code (`src/calle.js`, `src/lugares.js`, `src/cartel.js`).
 - The linocut portraits are the game's own characters, converted by `tools/grabado.py`.
 - *Salsa on the block* is original, written and synthesised in Python (`tools/cancion.py`). For the other three songs, the tempo and the first 1 were measured offline and stored in `src/audio.js`.
 
 The scripts in `tools/` are the ones used to make the assets. They expect a local Blender setup and are here for reference.
 
-Not tested yet on real phones, with beginners or with a caleño dancer. The automatic beat finder works well on the game's own song, also slowed down and with an uneven tempo. On two of the other three songs it did not: it landed half a beat off in *No Frills Salsa* and lost the tempo in *Hot Salsa*. That is why the included songs use measured beats, and why your own songs may need a tap on the 1.
+Not tested yet on real phones, with beginners or with a caleño dancer. The beat finder was checked against 21 test files with known beats: the four included songs, sped up, slowed down, cut and filtered, plus one with an uneven tempo. It found the tempo and the beat in all 21. It put the 1 in the right place in 15. In the other six, all made from *Salsa on the block*, it chose the 5, which one tap corrects. It was tuned on these same songs, so other recordings may do worse.
 
 ## Credits
 
