@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sabrosura: aprende a bailar salsa caleña</title>
+<meta name="description" content="Juego web de ritmo que enseña el paso básico de la salsa caleña y su patadita, en una cuadra de Cali.">
+<meta name="theme-color" content="#21140f">
+<meta property="og:type" content="website"><meta property="og:url" content="https://sabrosura-game.vercel.app/"><meta property="og:title" content="Sabrosura"><meta property="og:description" content="Aprendé a bailar salsa caleña en una cuadra de Cali."><meta property="og:image" content="https://sabrosura-game.vercel.app/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23c4155f'/%3E%3Cpath d='M14 5c-5 1-5 9-3 13 2 3 7 2 8-1 1-5 0-13-5-12zM12 21h7v6h-7z' fill='%23f4e7c6'/%3E%3C/svg%3E">
+<link rel="preload" href="f/truculenta-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/src/estilo.css">
+</head>
+<body>
+<canvas id="escena" aria-label="Una pareja baila salsa en una calle de Cali, al atardecer"></canvas>
+<div id="toques" hidden><button data-p="i" aria-label="Pie izquierdo"></button><button data-p="p" aria-label="Patadita">patadita</button><button data-p="d" aria-label="Pie derecho"></button></div>
+<header id="barra" hidden>
+  <div id="sab"><span>Sabrosura</span><div role="meter" aria-label="Sabrosura" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
+  <div id="racha"><b>0</b><span>seguidos</span><em>x1</em></div>
+  <button id="bpausa" aria-label="Pausa"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg></button>
+</header>
+<p id="voz" aria-live="polite"></p>
+<p id="cuenta" aria-hidden="true" hidden></p>
+<section id="leccion" hidden><h2></h2><p></p><div class="prog"><i></i></div><div class="fila"><button id="lvel" class="chico"></button><button id="lsin" class="chico"></button><button id="lsig" class="chico"></button></div></section>
+<canvas id="riel" hidden></canvas>
+<p id="figura" aria-live="polite"><b></b></p>
+<main id="menu"><div class="hoja">
+  <div class="plancha"><h1>Sabrosura</h1><img class="grab" src="/a/vuelta_m.webp" alt=""><img class="grab" src="/a/vuelta.webp" alt=""><p class="pie">Salsa en la cuadra</p></div>
+  <p class="baja">Aprendé a bailar salsa caleña en una cuadra de Cali, entre el Obrero y San Antonio.</p>
+  <div id="carga"><div><i></i></div><span>Sacando el equipo a la calle</span></div>
+  <nav hidden><button id="aprender" class="fuerte">Aprender el paso</button><button id="bailar">Bailar la canción</button><button id="ajustes" class="texto">Ajustes y créditos</button></nav>
+</div></main>
+<dialog id="dpausa"><h2>Pausa</h2><button id="sigue" class="fuerte">Seguir bailando</button><button id="otra">Empezar de nuevo <kbd>R</kbd></button><button id="salir">Volver al inicio</button></dialog>
+<dialog id="dfin"><h2></h2><p class="lema"></p><div id="puntos"><b></b><span></span></div><dl></dl><p class="sigue"></p><button id="repite" class="fuerte">Otra vez <kbd>R</kbd></button><button id="aapr">Practicar el paso</button><button id="finsal" class="texto">Volver al inicio</button></dialog>
+<dialog id="dajus"><h2>Ajustes</h2>
+  <label class="op"><span>Volumen</span><input id="vol" type="range" min="0" max="100"></label>
+  <label class="op"><span>Modo sin perder<small>La música sigue aunque baje la sabrosura.</small></span><input id="sinf" type="checkbox"></label>
+  <label class="op"><span>Menos movimiento<small>Quita el balanceo de cámara y los destellos.</small></span><input id="quieto" type="checkbox"></label>
+  <label class="op"><span>Calidad</span><select id="cal"><option value="auto">Automática</option><option value="alta">Alta</option><option value="baja">Baja</option></select></label>
+  <div class="op"><span>Sonido a tiempo<small id="ajt"></small></span><button id="calib" class="chico">Calibrar</button></div>
+  <div id="cred"><h3>Créditos</h3><p>Diseño, código, música y animación: Juan José Holguín, con ayuda de herramientas de IA.</p><p>Que en Cali el 4 y el 8 se llenan con una patadita lo explica la maestra Luz Aydé Moncayo en <a href="https://www.elpais.com.co/cali/cuales-son-las-caracteristicas-del-estilo-caleno-para-bailar-la-salsa.html" target="_blank" rel="noopener">El País</a>. La cuadra y sus vecinos son inventados.</p><p>Los carteles son propios. Los inspira la tradición caleña de imprimir con tipos móviles y linóleo, que sigue viva en talleres como La Linterna; este juego no tiene relación con ellos.</p><p>Cuerpos y ropa base: MakeHuman (CC0). Motor: three.js (MIT). Letras: Truculenta y Overpass (OFL).</p></div>
+  <button id="ajsal" class="fuerte">Listo</button></dialog>
+<dialog id="dcal"><h2>Calibrar</h2><p>Oye la clave y toca al tiempo con ella: espacio, o el botón. Son 12 toques.</p><button id="toc" class="fuerte">Tocar</button><p id="cres" aria-live="polite"></p><button id="cno" class="texto">Cancelar</button></dialog>
+<noscript>Sabrosura necesita JavaScript para sonar y moverse.</noscript>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
