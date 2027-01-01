@@ -1,4 +1,5 @@
 import {Audio,CANCION,CANCIONES} from './audio.js'
+import {primero,alAvanzar} from './trae.js'
 import {notasDe,Jurado,TUNING,PIE} from './ritmo.js'
 import {Riel} from './riel.js'
 import {FIG} from './pasos.js'
@@ -140,6 +141,6 @@ function cuadro(){requestAnimationFrame(cuadro);const n=performance.now();let dt
   E.cuadro(t,dt,o);if(modo==='baile'||(modo==='aprende'&&!manos))riel.dibuja(A.ahora()-A.ajuste/1000,notas,Math.max(0,J.i-6),T,op.quieto,!tactil)
   if(op.cal==='auto'&&(E.baja|0)<2&&!E.es2D&&!document.hidden&&real<.5){lento=lento*.985+(real>.024?1:0)*.015;if(n-ini>4000&&lento>.55){E.calidad((E.baja|0)+1);lento=0;ini=n}}}
 traduce();(async()=>{const c=$('#escena'),barra=$('#carga i');let gl=true;try{const q=document.createElement('canvas');gl=!!q.getContext('webgl2')&&!new URLSearchParams(location.search).has('2d')}catch{gl=false}
-  if(gl)try{const {monta}=await import('./escena.js');E=await monta(c,{baja:op.cal==='baja'||(op.cal==='auto'&&poca),quieto:op.quieto,avance:v=>barra.style.width=v*100+'%'})}catch(e){console.error(e);const n=c.cloneNode();c.replaceWith(n);gl=false}
+  if(gl)try{primero().forEach(q=>q.catch(()=>{}));alAvanzar(v=>{barra.style.width=v*94+'%';$('#cpor').textContent=Math.round(v*94)+' %'});const {monta}=await import('./escena.js');E=await monta(c,{baja:op.cal==='baja'||(op.cal==='auto'&&poca),quieto:op.quieto})}catch(e){console.error(e);const n=c.cloneNode();c.replaceWith(n);gl=false}
   if(!gl){const {plano}=await import('./plano.js');E=plano($('#escena'));document.body.classList.add('dosd');$('.cab').insertAdjacentHTML('afterend',`<small data-t="no3d">${L('no3d')}</small>`)}
-  riel=new Riel($('#riel'));$('#carga').hidden=true;$('#menu nav').hidden=false;E.viste('ella',op.ella);E.viste('el',op.el);if(op.lugar!=='cuadra')await E.lugar?.(op.lugar);zona();E.corta('lobby');ini=ult=performance.now();window.__juego={get E(){return E},get J(){return J},get A(){return A},get modo(){return modo},get notas(){return notas},get T(){return T},get C(){return C},get tubo(){return tubo},pisa,get lec(){return lec},get am(){return am}};requestAnimationFrame(cuadro)})()
+  riel=new Riel($('#riel'));$('#carga').hidden=true;$('#menu nav').hidden=false;E.viste('ella',op.ella);E.viste('el',op.el);if(op.lugar!=='cuadra')await E.lugar?.(op.lugar);zona();E.corta('lobby');ini=ult=performance.now();window.__juego={get E(){return E},get J(){return J},get A(){return A},get modo(){return modo},get notas(){return notas},get T(){return T},get C(){return C},get tubo(){return tubo},pisa,get lec(){return lec},get am(){return am}};requestAnimationFrame(cuadro);E.vecinos?.().catch(e=>console.warn(e))})()

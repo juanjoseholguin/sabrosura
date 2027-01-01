@@ -35,6 +35,7 @@ Spotify and Apple Music are not connected: Spotify's rules leave games out, and 
 
 - three.js and Vite, no engine. Everything follows the audio clock, not the frame rate.
 - The dance is written as counts and places on the floor (`src/pasos.js`). Legs, hips, chest and hands are solved from there on every frame, so planted feet stay planted.
+- The models are compressed with [meshoptimizer](https://github.com/zeux/meshoptimizer) (MIT): 16 MB went down to 5.6 MB. The two dancers load first and the neighbours arrive after the menu (`src/trae.js`, `tools/comprime.mjs`).
 - Beat tracking (`src/ritmo-auto.js`) looks for the tempo whose eight-beat cycle best explains the rhythm. Steady songs get an exact grid; uneven ones are followed beat by beat with dynamic programming, after Ellis (2007). The bass pattern, chord changes and section changes vote on where the 1 falls.
 - The places, the floors and the letterpress-style posters are drawn in code (`src/calle.js`, `src/lugares.js`, `src/cartel.js`).
 - The linocut portraits are the game's own characters, converted by `tools/grabado.py`.
