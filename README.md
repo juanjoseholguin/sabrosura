@@ -47,6 +47,8 @@ Not tested yet on real phones, with beginners or with a caleño dancer. The beat
 
 ## Credits
 
+**Real dancers.** Lessons 3, 4 and 5 open with a class by Salsa Viva y Tango Vivo, a dance school in Cali, [published by El País Cali](https://www.youtube.com/watch?v=c0aBLZNistk). It plays in YouTube's own player; no video file is stored here.
+
 **Music.** *No Frills Salsa* and *No Frills Salsa - Alternate* by Kevin MacLeod ([incompetech.com](https://incompetech.com)), and *Hot Salsa* by Jason Shaw ([music by audionautix.com](https://audionautix.com)), all licensed under [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/). Volume raised and re-encoded; nothing else was changed. *Salsa on the block* by Juan José Holguín.
 
 Base bodies and clothes from [MakeHuman](http://www.makehumancommunity.org) (CC0). three.js (MIT). Type: Truculenta and Overpass (OFL). The posters and record covers are original, inspired by Cali's letterpress workshops, with no link to any of them. The places and their people are invented.

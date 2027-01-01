@@ -1,6 +1,6 @@
 // Reproductor oficial de YouTube, siempre a la vista. El juego sólo le pregunta en qué segundo va.
 let api
-const carga=()=>api||=new Promise((ok,mal)=>{if(window.YT?.Player)return ok();window.onYouTubeIframeAPIReady=ok;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{api=null;mal(Error('red'))};document.head.append(s);setTimeout(()=>mal(Error('red')),15000)})
+export const carga=()=>api||=new Promise((ok,mal)=>{if(window.YT?.Player)return ok();window.onYouTubeIframeAPIReady=ok;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{api=null;mal(Error('red'))};document.head.append(s);setTimeout(()=>mal(Error('red')),15000)})
 export function lee(u){let q;try{q=new URL(/^https?:/i.test(u.trim())?u.trim():'https://'+u.trim())}catch{return null}const h=q.hostname.replace(/^(www|m|music)\./,'')
   if(/(^|\.)spotify\.(com|link)$/.test(h))return{no:'spotify'};if(/(^|\.)music\.apple\.com$/.test(q.hostname)||h==='apple.co')return{no:'apple'};if(!/^(youtube\.com|youtu\.be|youtube-nocookie\.com)$/.test(h))return null
   const id=s=>/^[\w-]{11}$/.test(s||'')?s:null,v=h==='youtu.be'?id(q.pathname.slice(1)):id(q.searchParams.get('v'))||id(q.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)?.[1]),l=q.searchParams.get('list'),lista=/^[\w-]{10,}$/.test(l||'')?l:null;return v||lista?{v,lista}:null}
